@@ -184,10 +184,16 @@ Library ini menyediakan pembelajaran bertahap dari tingkat dasar hingga mahir. A
 
 ## 📖 Dokumentasi API (API Reference)
 
-Berikut adalah daftar fungsi utama yang tersedia di **IskakINO_LiquidCrystal_I2C v1.1.0**.
+Berikut adalah daftar fungsi utama yang tersedia di **IskakINO_LiquidCrystal_I2C v1.2.0**.
 ### 1. Inisialisasi & Kontrol Dasar
-* **`begin()`**
-    Inisialisasi LCD dan otomatis mencari alamat I2C (Auto-Scan). Tidak perlu memasukkan alamat secara manual.
+* **`bool begin()`**
+    Inisialisasi LCD dan otomatis mencari alamat I2C (Auto-Scan). Mengembalikan `true` jika berhasil terhubung, `false` jika perangkat tidak ditemukan.
+* **`enableSplashScreen(bool enable)`** *(v1.2.0)*
+    Menyalakan atau mematikan splash screen bawaan saat `begin()` secara runtime (panggil sebelum `begin()`).
+* **`setDebug(bool enable)`** *(v1.2.0)*
+    Mengaktifkan atau mematikan log debug ke `Serial` secara runtime.
+* **`setWire(TwoWire* wire)`** *(v1.2.0)*
+    Memilih bus I2C kustom (mis. `&Wire1` di ESP32/Mega/RP2040).
 * **`backlight()` / `noBacklight()`**
     Menyalakan atau mematikan lampu latar (backlight) LCD.
 * **`setBacklightTimeout(unsigned long ms)`** *(v1.1.0)*
@@ -221,7 +227,7 @@ Fungsi-fungsi ini dirancang untuk mempermudah pembuatan antarmuka pengguna tanpa
 
 ### 3. Custom Characters & Grafik
 Anda dapat membuat hingga 8 karakter buatan sendiri (ikon, logo, dll).
-* **`createChar(uint8_t location, uint8_t charmap[])`**: Menyimpan karakter ke memori LCD (index 0-7). *Catatan: slot 7 dicadangkan otomatis oleh `drawProgressBar()` jika fitur itu dipakai.*
+* **`createChar(uint8_t location, const uint8_t charmap[])`** / **`createChar_P(uint8_t location, const uint8_t charmap[])`**: Menyimpan karakter ke memori LCD (index 0-7). Gunakan `createChar_P()` untuk membaca preset ikon `PROGMEM` di `IskakINO_LCD_Icons.h` agar lebih hemat SRAM AVR. *Catatan: slot 7 dicadangkan otomatis oleh `drawProgressBar()` jika fitur itu dipakai.*
 * **`write(uint8_t location)`**: Menampilkan karakter kustom yang telah disimpan.
 * **`IskakINO_LCD_Icons.h`** *(v1.1.0)*: Header opsional berisi preset ikon siap pakai (wifi, baterai, panah, lonceng, hati, check, cross, termometer, jam). Tinggal `#include <IskakINO_LCD_Icons.h>` lalu `lcd.createChar(slot, ICON_WIFI);` dsb.
 
@@ -268,7 +274,8 @@ Catatan: Panggilan API lama (Legacy) tetap berfungsi penuh tanpa memerlukan modi
 Library ini mengikuti standar **[Semantic Versioning](https://semver.org/)** (`MAJOR.MINOR.PATCH`).
 | Versi | Status | Deskripsi Perubahan |
 |:---:|:---:|:---|
-| **v1.1.0** | **Latest** | **Non-Blocking & UX Update**: Typewriter & scroll text non-blocking (`typewriterStart`, `scrollTextStart`, `update()`), backlight auto-timeout, progress bar built-in, `printFormatted()`, overload `const char*`, preset ikon (`IskakINO_LCD_Icons.h`), dan inisialisasi multi-LCD yang lebih aman via `useExternalWireBegin()`. |
+| **v1.2.0** | **Latest** | **Pre-Compiled & Runtime Update**: Rilis biner pre-compiled (`.a`) untuk AVR/ESP8266/ESP32, konstruktor 3-parameter `(addr, cols, rows)`, `bool begin()`, `setWire()`, `enableSplashScreen()`, `setDebug()`, ikon `PROGMEM` + `createChar_P()`, serta optimasi transmisi I2C `_write4bits()`. |
+| **v1.1.0** | **Stable** | **Non-Blocking & UX Update**: Typewriter & scroll text non-blocking (`typewriterStart`, `scrollTextStart`, `update()`), backlight auto-timeout, progress bar built-in, `printFormatted()`, overload `const char*`, preset ikon (`IskakINO_LCD_Icons.h`), dan inisialisasi multi-LCD yang lebih aman via `useExternalWireBegin()`. |
 | **v1.0.3** | Stable | **Stability Fix**: `setAddress()` kini bisa dipanggil kapan saja (sebelum atau sesudah `begin()`) dan otomatis re-init LCD dengan alamat baru. Sebelumnya alamat baru diabaikan jika dipanggil setelah `begin()`. |
 | **v1.0.1** | Stable | **Smart UX Update**: Penambahan fungsi `printCenter()`, `typewriter()`, `isConnected()`, dan perbaikan stabilitas compile pada ESP8266. |
 | **v1.0.0** | Stable | **Initial Release**: Fitur Auto-Address, dukungan karakter kustom, dan kompatibilitas penuh dengan API LiquidCrystal_I2C standar. |

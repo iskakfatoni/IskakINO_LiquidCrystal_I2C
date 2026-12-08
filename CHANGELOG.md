@@ -5,6 +5,26 @@ dan proyek ini mengikuti [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.2.0] - 2026-12-08
+
+### Ditambahkan (Added)
+- **Distribusi Pre-Compiled Full (`.a`)**: Paket rilis publik kini menyediakan static archive (`.a`) siap link untuk **AVR** (`atmega328p`, `atmega2560`, `atmega32u4`), **ESP8266**, dan **ESP32** (`esp32`, `esp32s2`, `esp32s3`, `esp32c3`, `esp32c6`) guna mempercepat waktu kompilasi serta menjaga source internal.
+- **Konstruktor 3-Parameter**: `LiquidCrystal_I2C(addr, cols, rows)` sebagai *drop-in replacement* library LCD standar.
+- **Dukungan Multi-Bus I2C**: `setWire(TwoWire* wire)` untuk memilih bus selain `Wire` (mis. `Wire1`).
+- **Kontrol Runtime**: `enableSplashScreen(bool)` dan `setDebug(bool)` agar tetap dapat dikonfigurasi saat runtime pada rilis pre-compiled, serta `bool begin()` yang mengembalikan status koneksi LCD.
+- **Optimasi Flash/SRAM AVR (`PROGMEM`)**: `IskakINO_LCD_Icons.h` kini menyimpan preset ikon di Flash (`PROGMEM`) dan disertai `createChar_P()`.
+
+### Diubah (Changed)
+- **Optimasi I2C (`_write4bits`)**: Menghapus panggilan `_expanderWrite()` redundan (~33% lebih hemat transmisi I2C).
+- Default `LCD_PRINTF_BUFFER_SIZE` dinaikkan dari `40` menjadi `64` byte.
+- Contoh `10_LogoAnimation` diperbarui memakai `lcd.enableSplashScreen(false)` alih-alih `#define ISKAKINO_NO_SPLASH`.
+
+### Diperbaiki (Fixed)
+- Deadlock loop demo di `12_NewFeatures_v110`, I2C flooding di `08_MenuNavigation`, overload `write((uint8_t)...)` di contoh `04` & `10`, dan simulasi scan palsu di `06_I2CScannerMode`.
+- Guard `isConnected()` saat alamat `0x00`, clipping `printCenter()`, padding teks pendek di `scrollTextStart()`, clamping baris pada `typewriterStart()`/`scrollTextStart()`, serta perlindungan splash screen pada LCD 1 baris.
+
+---
+
 ## [1.1.0] - 2026-07-12
 
 ### Ditambahkan (Added)

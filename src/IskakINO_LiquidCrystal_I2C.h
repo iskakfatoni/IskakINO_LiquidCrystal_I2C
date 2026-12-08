@@ -17,10 +17,9 @@
 #define LCD_ENABLE_SERIAL_DEBUG 0
 #endif
 
-// Ukuran buffer internal untuk printFormatted(). Bisa di-override
-// sebelum #include jika butuh string lebih panjang.
+// Ukuran buffer internal untuk printFormatted().
 #ifndef LCD_PRINTF_BUFFER_SIZE
-#define LCD_PRINTF_BUFFER_SIZE 40
+#define LCD_PRINTF_BUFFER_SIZE 64
 #endif
 
 /* =========================================================
@@ -152,6 +151,9 @@ public:
     /* Splash screen runtime control */
     void enableSplashScreen(bool enable = true);
 
+    /* Serial debug runtime control */
+    void setDebug(bool enable = true);
+
     /* Print override */
     virtual size_t write(uint8_t);
 
@@ -218,6 +220,7 @@ private:
     uint8_t _displaymode;
     TwoWire* _wire;
     bool _showSplash;
+    bool _debug;
 
     static bool _wireInitialized;
 

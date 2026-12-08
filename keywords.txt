@@ -38,6 +38,7 @@ createChar	KEYWORD2
 createChar_P	KEYWORD2
 setWire	KEYWORD2
 enableSplashScreen	KEYWORD2
+setDebug	KEYWORD2
 write	KEYWORD2
 printCenter	KEYWORD2
 typewriter	KEYWORD2

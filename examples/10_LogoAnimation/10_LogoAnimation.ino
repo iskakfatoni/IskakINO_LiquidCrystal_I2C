@@ -6,16 +6,13 @@
  * Author: Iskak Fatoni
  * =========================================================
  *
- * [UPDATED v1.1.0 - PENTING]
+ * [UPDATED v1.2.0 - PENTING]
  * Contoh ini bikin animasi splash screen SENDIRI secara manual. Karena
  * library juga otomatis menampilkan splash screen bawaannya sendiri di
- * dalam begin() (kecuali di-disable), tanpa define di bawah ini kamu akan
- * melihat DUA animasi splash berturut-turut (punya library, lalu punya
- * contoh ini). Definisikan ISKAKINO_NO_SPLASH SEBELUM #include supaya
- * cuma animasi custom di contoh ini yang tampil.
+ * dalam begin(), panggil lcd.enableSplashScreen(false) sebelum lcd.begin()
+ * supaya cuma animasi custom di contoh ini yang tampil (kompatibel penuh
+ * dengan rilis pre-compiled v1.2.0+).
  */
-#define ISKAKINO_NO_SPLASH
-
 #include <IskakINO_LiquidCrystal_I2C.h>
 
 LiquidCrystal_I2C lcd(16, 2);
@@ -26,6 +23,7 @@ uint8_t top[8] = {0b11111, 0b11111, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000,
 uint8_t bot[8] = {0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b11111, 0b11111};
 
 void setup() {
+  lcd.enableSplashScreen(false);
   lcd.begin();
   lcd.backlight();
 

@@ -1,63 +1,38 @@
-# 🚀 Release Notes: IskakINO_LiquidCrystal_I2C v1.1.0
+# 🚀 Release Notes: IskakINO_LiquidCrystal_I2C v1.2.0
 
-**IskakINO_LiquidCrystal_I2C v1.1.0** hadir dengan pembaruan besar yang berfokus pada **fitur visual non-blocking (asynchronous)**, **optimasi memori RAM**, **pustaka ikon siap pakai**, dan **peningkatan kompatibilitas multi-platform**.
-
----
-
-## ✨ Fitur Baru (New Features)
-
-### 1. ⏱️ Non-Blocking Animation Ecosystem
-Kini Anda dapat membuat efek animasi teks dan timer display tanpa memblokir (`delay()`) proses utama mikrokontroler:
-* **Non-Blocking Typewriter**: `typewriterStart(text, row, delayTime)`, `typewriterStop()`, `isTypewriterActive()`.
-* **Auto Horizontal Text Scroll**: `scrollTextStart(text, row, delayTime, pauseAtEnd)`, `scrollTextStop()`, `isScrollActive()` untuk menampilkan teks panjang yang bergulir otomatis.
-* **Backlight Auto-Timeout**: `setBacklightTimeout(ms)` — lampu latar otomatis mati setelah periode idle tertentu untuk menghemat daya.
-* **`lcd.update()`**: Handler terpusat yang dipanggil di `loop()` untuk mengelola seluruh eksekusi waktu non-blocking.
-
-### 2. 📊 Built-in Progress Bar
-* **`drawProgressBar(percent, row)`**: Menampilkan progress bar grafis otomatis (0–100%) dengan bar halus memanfaatkan *custom character* slot 7.
-
-### 3. 🎨 Header Preset Ikon Karakter (`IskakINO_LCD_Icons.h`)
-Header baru berisi kumpulan array *custom character* 5x8 siap pakai:
-* `ICON_WIFI`
-* `ICON_BATTERY_FULL`, `ICON_BATTERY_EMPTY`
-* `ICON_ARROW_UP`, `ICON_ARROW_DOWN`
-* `ICON_BELL`, `ICON_HEART`, `ICON_CHECK`, `ICON_CROSS`
-* `ICON_DEGREE` (simbol °), `ICON_THERMOMETER`, `ICON_CLOCK`
-
-### 4. 🖨️ Formatted Print (`printf`-style)
-* **`printFormatted(format, ...)`**: Kemudahan menampilkan teks terformat (contoh: `lcd.printFormatted("Temp: %d C", suhu)`). Ukuran buffer dapat disesuaikan melalui `#define LCD_PRINTF_BUFFER_SIZE`.
+**IskakINO_LiquidCrystal_I2C v1.2.0** menghadirkan rilis **Pre-Compiled Full** untuk kompilasi lebih cepat dan distribusi modular lintas **Arduino AVR**, **ESP8266**, dan **ESP32**, sekaligus peningkatan kompatibilitas API, efisiensi I2C, dan penghematan SRAM AVR.
 
 ---
 
-## ⚡ Optimasi & Performa (Improvements)
+## ✨ Fitur Baru & Peningkatan Utama
 
-* **RAM Optimization**: Menambahkan overload `const char*` dan `const String&` pada fungsi teks (`printCenter`, `typewriter`, dll.) untuk menghindari duplikasi heap memori pada papan bersumber daya terbatas seperti Arduino Uno/Nano (ATmega328P).
-* **Static I2C Bus Management**: Inisialisasi bus I2C kini bersifat *static per-class*, mencegah konflik dan re-inisialisasi ganda saat memakai lebih dari satu display LCD pada bus yang sama.
-* **Custom Pin Support (ESP32/ESP8266)**: Penambahan helper static `LiquidCrystal_I2C::useExternalWireBegin()` untuk skenario kustom pin SDA/SCL.
+### 1. 📦 Paket Pre-Compiled Multi-Arsitektur (`.a`)
+* Kompilasi lebih cepat tanpa membangun ulang source internal `.cpp`.
+* Mencakup target MCU:
+  * **AVR:** `atmega328p` (Uno/Nano), `atmega2560` (Mega), `atmega32u4` (Leonardo/Pro Micro)
+  * **ESP8266:** `esp8266` (NodeMCU/Wemos D1)
+  * **ESP32:** `esp32`, `esp32s2`, `esp32s3`, `esp32c3`, `esp32c6`
+
+### 2. 🔌 Kompatibilitas & Kontrol Runtime
+* **Konstruktor 3-Parameter:** `LiquidCrystal_I2C(addr, cols, rows)` kini didukung penuh.
+* **Return Status `bool begin()`:** Mengembalikan `true` jika LCD terdeteksi dan siap digunakan, `false` jika gagal.
+* **Multi-Bus I2C:** `setWire(&Wire1)` untuk penggunaan bus I2C sekunder.
+* **Kontrol Runtime:** `enableSplashScreen(bool)` dan `setDebug(bool)` menggantikan kebutuhan macro compile-time.
+
+### 3. 💾 Optimasi I2C & SRAM AVR
+* **I2C ~33% Lebih Cepat:** Menghilangkan transmisi `_expanderWrite()` redundan pada `_write4bits()`.
+* **Ikon `PROGMEM` + `createChar_P()`:** Preset ikon di `IskakINO_LCD_Icons.h` disimpan di Flash AVR, menghemat SRAM pada Uno/Nano.
+* **Buffer `printFormatted()`:** Default diperbesar menjadi `64` byte.
 
 ---
 
-## 🐛 Perbaikan Bug (Bug Fixes)
-
-* Memperbaiki potensi penimpaan konfigurasi pin custom pada ESP32 ketika `Wire.begin(SDA, SCL)` dipanggil secara manual sebelum `lcd.begin()`.
-* Memperbaiki contoh `10_LogoAnimation` agar splash screen bawaan tidak muncul dua kali dengan menerapkan `#define ISKAKINO_NO_SPLASH`.
-
----
-
-## 📂 Contoh Baru (New Examples)
-
-* **`examples/12_NewFeatures_v110`**: Sketch demo komprehensif yang mendemonstrasikan seluruh fitur baru v1.1.0 secara interaktif.
-* Pembaruan menyeluruh pada contoh `01` s/d `11` untuk standar penulisan terbaru.
-
----
-
-## 🔒 Kompatibilitas & Catatan Migrasi
-
-* **100% Backward Compatible**: Seluruh sketsa yang ditulis untuk versi 1.0.x tetap berjalan normal tanpa perubahan kode.
-* **Custom Character Slot 7**: Fungsi `drawProgressBar()` mencadangkan slot CGRAM ke-7 (`LCD_PROGRESSBAR_CHAR_LOC`). Hindari menimpa slot ini dengan `createChar(7, ...)` jika menggunakan fitur progress bar.
+## 🐛 Perbaikan Bug
+* Memperbaiki deadlock demo pada `examples/12_NewFeatures_v110` dan I2C bus flooding pada `examples/08_MenuNavigation`.
+* Memperbaiki error kompilasi overload `write(0)` pada compiler modern di `examples/04_CustomCharacter` dan `examples/10_LogoAnimation`.
+* Memperbaiki guard `isConnected()` saat `_addr == 0x00`, clipping baris pada `printCenter()`, serta padding teks pendek pada `scrollTextStart()`.
 
 ---
 
 ### 📦 Cara Pemasangan / Update
 1. Melalui **Arduino Library Manager**: Cari `IskakINO_LiquidCrystal_I2C` lalu klik **Update**.
-2. Manual via ZIP: Unduh rilis dari [GitHub Repository](https://github.com/iskakfatoni/IskakINO_LiquidCrystal_I2C/releases/tag/1.1.0) lalu pasang melalui menu **Sketch -> Include Library -> Add .ZIP Library**.
+2. Manual via ZIP: Unduh rilis dari [GitHub Repository](https://github.com/iskakfatoni/IskakINO_LiquidCrystal_I2C/releases/tag/1.2.0) lalu pasang melalui menu **Sketch -> Include Library -> Add .ZIP Library**.
